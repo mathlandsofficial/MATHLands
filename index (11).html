@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020B1A">
+<title>MATHLands</title>
+<style>
+:root {
+  --bg: #020B1A;
+  --side: #030E21;
+  --card: linear-gradient(145deg, rgba(11, 31, 61, 0.88), rgba(5, 18, 38, 0.94));
+  --line: rgba(0, 175, 255, 0.16);
+  --line-strong: rgba(0, 207, 255, 0.45);
+  --cy: #00CFFF;
+  --mu: #8AA2C4;
+  --ok: #22D38A;
+  --wa: #FFAD33;
+  --no: #FF5468;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #F4F8FF;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 65% 0%, rgba(0, 120, 255, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 10% 95%, rgba(0, 180, 255, 0.14), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='none' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%230077ff' stop-opacity='0'/%3E%3Cstop offset='0.5' stop-color='%2300cfff' stop-opacity='0.45'/%3E%3Cstop offset='1' stop-color='%230055ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M350 180 C650 160, 820 40, 1200 0' stroke='url(%23g1)' stroke-width='2.5'/%3E%3Cpath d='M420 220 C720 190, 900 80, 1200 35' stroke='url(%23g1)' stroke-width='18' opacity='0.14'/%3E%3Cpath d='M0 620 C260 510, 480 710, 920 560 C1050 515, 1140 530, 1200 545' stroke='url(%23g1)' stroke-width='2.5'/%3E%3Cpath d='M0 645 C260 540, 480 730, 920 590 C1050 550, 1140 560, 1200 575' stroke='url(%23g1)' stroke-width='22' opacity='0.12'/%3E%3C/svg%3E") 0 0/100% 100% fixed,
+    var(--bg);
+  min-height: 100vh;
+}
+h1 { font-size: 26px; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 15px; margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+em { font-style: normal; color: var(--cy); }
+.mu { color: var(--mu); font-size: 12px; }
+.ok { color: var(--ok); }
+.wa { color: var(--wa); }
+.no { color: var(--no); }
+
+.logo { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.logo i { font-style: normal; color: var(--cy); }
+.slogan { font-size: 9px; letter-spacing: 0.16em; color: var(--mu); margin-top: 2px; text-transform: uppercase; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s, transform 0.2s;
+}
+input, select {
+  width: 100%;
+  min-height: 46px;
+  background: rgba(6, 22, 46, 0.88);
+  color: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  font: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--cy);
+  box-shadow: 0 0 0 3px rgba(0, 207, 255, 0.16);
+}
+label { display: grid; gap: 6px; font-size: 12px; color: var(--mu); }
+
+button, .btn {
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(12, 34, 68, 0.78);
+  color: #fff;
+  font: 600 13px system-ui, sans-serif;
+  padding: 0 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+button:hover, .btn:hover { border-color: var(--line-strong); background: rgba(16, 48, 92, 0.92); }
+.pri {
+  background: linear-gradient(90deg, #00CFFF, #00A8F3);
+  border-color: #00CFFF;
+  color: #02142B;
+  box-shadow: 0 4px 18px rgba(0, 207, 255, 0.3);
+}
+.pri:hover { background: linear-gradient(90deg, #33DBFF, #00B2FF); border-color: #33DBFF; box-shadow: 0 6px 24px rgba(0, 207, 255, 0.42); }
+.wa-btn {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.16), rgba(18, 140, 126, 0.22));
+  border: 1px solid rgba(37, 211, 102, 0.48);
+  color: #42F58B;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.14);
+}
+.wa-btn:hover { background: linear-gradient(135deg, #25D366, #128C7E); border-color: #25D366; color: #02142B; }
+.wa-btn .ico { width: 17px; height: 17px; }
+.link { background: none; border: 0; color: var(--cy); padding: 0; min-height: auto; font-weight: 600; font-size: 12px; }
+.link:hover { background: none; text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--cy); outline-offset: 2px; }
+
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.stack { display: grid; gap: 14px; align-content: start; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.who { display: flex; align-items: center; gap: 12px; }
+
+.list > div:not(:first-child) { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.list > div { padding: 10px 0; }
+
+.av {
+  width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: linear-gradient(135deg, #00CFFF, #0077FF);
+  color: #02142B; display: grid; place-items: center; font-weight: 800; font-size: 14px;
+}
+.grad {
+  width: 48px; height: 48px; flex: none; border-radius: 50%;
+  background: linear-gradient(135deg, #00CFFF, #0077FF); padding: 6px;
+}
+.big-av {
+  width: 96px; height: 96px;
+  box-shadow: 0 0 0 6px rgba(0, 207, 255, 0.16), 0 0 28px rgba(0, 207, 255, 0.28);
+}
+
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi { display: flex; gap: 14px; align-items: center; position: relative; overflow: hidden; }
+.kpi .ico-wrap {
+  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(0, 207, 255, 0.1); border: 1px solid rgba(0, 207, 255, 0.22); color: var(--cy); flex: none;
+}
+.kpi .ico-wrap .ico { width: 24px; height: 24px; }
+.kpi b { display: block; font-size: 24px; line-height: 1.2; margin: 2px 0; }
+.kpi small { display: block; font-size: 12px; font-weight: 500; }
+.kpi .spark { margin-left: auto; width: 32%; max-width: 100px; height: 50px; }
+
+.cols { display: grid; gap: 14px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 700;
+}
+.tag.ok { background: rgba(34, 211, 138, 0.16); color: var(--ok); border: 1px solid rgba(34, 211, 138, 0.35); }
+.tag.wa { background: rgba(255, 173, 51, 0.16); color: var(--wa); border: 1px solid rgba(255, 173, 51, 0.35); }
+.tag.no { background: rgba(255, 84, 104, 0.16); color: var(--no); border: 1px solid rgba(255, 84, 104, 0.35); }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.fee-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(34, 211, 138, 0.12); border: 1px solid rgba(34, 211, 138, 0.32);
+  border-radius: 12px; padding: 4px 10px;
+}
+.fee-pill button { min-height: 30px; padding: 0 8px; font-size: 12px; }
+.due-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 84, 104, 0.14); border: 1px solid rgba(255, 84, 104, 0.35);
+  color: var(--no); border-radius: 99px; padding: 4px 12px; font-size: 12px; font-weight: 600;
+}
+
+svg.chart { width: 100%; height: auto; margin-top: 8px; display: block; }
+.chart text { fill: var(--mu); font-size: 10px; font-weight: 500; }
+
+.donut {
+  width: 124px; height: 124px; border-radius: 50%; margin: 8px auto;
+  display: grid; place-items: center;
+  background: conic-gradient(var(--cy) calc(var(--p) * 1%), rgba(27, 58, 102, 0.55) 0);
+  box-shadow: 0 0 22px rgba(0, 207, 255, 0.14);
+}
+.donut b {
+  width: 96px; height: 96px; border-radius: 50%;
+  background: #06162E; display: grid; place-content: center; text-align: center; font-size: 20px;
+}
+
+.seg { display: flex; gap: 6px; background: rgba(6, 22, 46, 0.7); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+.seg button { flex: 1; min-height: 36px; border: 0; background: transparent; border-radius: 9px; }
+.seg button.pri { background: var(--cy); color: #02142B; }
+
+.att { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.att button { flex-direction: column; min-height: 52px; min-width: 62px; font-size: 11px; padding: 6px 8px; gap: 4px; }
+.att button.on.ok { background: rgba(34, 211, 138, 0.18); border-color: var(--ok); color: var(--ok); }
+.att button.on.wa { background: rgba(255, 173, 51, 0.18); border-color: var(--wa); color: var(--wa); }
+.att button.on.no { background: rgba(255, 84, 104, 0.18); border-color: var(--no); color: var(--no); }
+
+main { padding: 16px 16px 96px; max-width: 1280px; margin: auto; transition: margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Mobile backdrop */
+.backdrop {
+  display: none; position: fixed; inset: 0; z-index: 18;
+  background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px);
+}
+.open .backdrop { display: block; animation: fadeIn 0.25s ease forwards; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { transform: translateX(-100%); opacity: 0.6; } to { transform: translateX(0); opacity: 1; } }
+
+nav {
+  position: fixed; z-index: 20; bottom: 0; left: 0; right: 0;
+  display: flex; background: rgba(3, 14, 33, 0.96); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+nav button {
+  flex: 1; flex-direction: column; gap: 3px; background: none; border: 0;
+  font-size: 10px; padding: 6px 0; color: var(--mu); min-height: 48px;
+}
+nav button.sel { color: var(--cy); }
+nav .d { display: none; }
+.col-btn {
+  display: none; position: absolute; right: -14px; top: 36px; width: 28px; height: 28px; min-height: 28px;
+  padding: 0; border-radius: 50%; background: #0B2244; border: 1px solid var(--cy); color: var(--cy); z-index: 25;
+}
+
+.login {
+  min-height: 100vh; display: grid; place-content: center; gap: 20px; padding: 24px;
+  text-align: center; grid-template-columns: minmax(0, 390px);
+}
+.login-box {
+  background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 36px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); display: grid; gap: 20px;
+}
+.login .logo { font-size: 38px; }
+.field { position: relative; }
+.field .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--mu); pointer-events: none; }
+.field input { padding-left: 44px; min-height: 52px; border-radius: 14px; }
+.field button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--mu); min-height: 36px; padding: 0 8px; }
+.login .pri { min-height: 52px; font-size: 16px; border-radius: 14px; }
+
+#toast {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: 90px;
+  background: #F4F8FF; color: #02142B; border-radius: 12px; padding: 10px 16px;
+  display: flex; gap: 12px; align-items: center; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+#toast[hidden], #sync[hidden] { display: none; }
+#toast button { min-height: 30px; padding: 0 10px; background: #02142B; color: #fff; border: 0; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.search { position: relative; flex: 1; max-width: 480px; }
+.search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--mu); width: 18px; height: 18px; }
+.search input { padding-left: 42px; border-radius: 99px; min-height: 44px; background: rgba(11, 31, 61, 0.7); }
+.sp { margin-left: auto; }
+.icon { background: none; border: 0; padding: 0 8px; position: relative; min-height: 40px; }
+.dot::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--no); top: 8px; right: 8px; box-shadow: 0 0 8px var(--no); }
+.date-pill { background: rgba(11, 31, 61, 0.7); border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+
+.time > div { position: relative; padding-left: 22px; }
+.time > div::before { content: ""; position: absolute; left: 0; top: 15px; width: 9px; height: 9px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 8px var(--cy); }
+.time > div::after { content: ""; position: absolute; left: 4px; top: 26px; height: calc(100% - 16px); width: 1px; background: rgba(0, 207, 255, 0.35); }
+.time > div:last-child::after { display: none; }
+
+.cls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; text-align: center; }
+.cls .card { padding: 12px 6px; border-radius: 12px; background: rgba(8, 28, 56, 0.7); cursor: pointer; }
+.cls .card:hover { border-color: var(--cy); }
+
+.tbl { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); align-items: center; }
+.tbl .tag { justify-self: start; }
+.notice-badge { background: rgba(0, 207, 255, 0.14); color: var(--cy); border: 1px solid rgba(0, 207, 255, 0.28); border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.qa-btn { justify-content: flex-start; padding: 0 16px; min-height: 44px; font-weight: 600; }
+.script { font: italic 700 26px "Segoe Script", "Dancing Script", cursive; color: var(--cy); }
+.menu, .back { display: none; }
+.check-circle { width: 44px; height: 44px; border-radius: 50%; background: rgba(34, 211, 138, 0.16); border: 1px solid rgba(34, 211, 138, 0.4); color: var(--ok); display: grid; place-items: center; margin-left: auto; }
+.arrow-circle { width: 38px; height: 38px; border-radius: 50%; background: rgba(0, 207, 255, 0.12); border: 1px solid rgba(0, 207, 255, 0.25); color: var(--cy); display: grid; place-items: center; margin-left: auto; }
+
+@media (max-width: 999px) {
+  .menu, .back { display: inline-flex; }
+  nav button.more { display: none; }
+  .open nav {
+    top: 0; bottom: 0; right: auto; width: 268px; flex-direction: column; justify-content: flex-start;
+    gap: 8px; padding: 28px 16px; border-top: 0; border-right: 1px solid var(--line-strong);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none' fill='none' stroke='%2300aaff'%3E%3Cpath d='M0 120 C70 60, 180 180, 260 110' stroke-width='2' opacity='0.3'/%3E%3Cpath d='M0 150 C90 90, 170 210, 260 140' stroke-width='16' opacity='0.1'/%3E%3C/svg%3E") bottom/100% 200px no-repeat, #030E21;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
+    animation: slideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .open nav .d { display: block; text-align: center; }
+  .open nav .brand { padding-bottom: 18px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .open nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 14px; font-size: 14px; min-height: 48px; padding: 0 16px; display: inline-flex; border-radius: 12px; color: #C6D8F0; }
+  .open nav button.sel { background: rgba(0, 170, 255, 0.2); border: 1px solid rgba(0, 207, 255, 0.45); color: #fff; }
+  .open nav button .mob { display: none !important; }
+  .open nav button .desk { display: inline !important; }
+}
+@media (min-width: 1000px) {
+  .col-btn { display: grid; place-items: center; }
+  nav {
+    top: 0; right: auto; width: 256px; flex-direction: column; gap: 8px;
+    padding: 32px 16px 22px; border: 0; border-right: 1px solid var(--line);
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none' fill='none' stroke='%2300aaff'%3E%3Cpath d='M0 120 C70 60, 180 180, 260 110' stroke-width='2' opacity='0.35'/%3E%3Cpath d='M0 150 C90 90, 170 210, 260 140' stroke-width='16' opacity='0.12'/%3E%3C/svg%3E") bottom/100% 240px no-repeat, var(--side);
+  }
+  nav .d { display: block; }
+  nav .brand { text-align: center; padding-bottom: 24px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  nav .logo { font-size: 32px; }
+  nav button {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: 14px;
+    font-size: 14px; font-weight: 500; padding: 0 18px; min-height: 50px; color: #C6D8F0; border-radius: 14px;
+  }
+  nav button .ico { width: 22px; height: 22px; color: var(--mu); }
+  nav button.sel {
+    color: #fff; font-weight: 600;
+    background: linear-gradient(90deg, rgba(0, 170, 255, 0.25), rgba(0, 110, 255, 0.08));
+    border: 1px solid rgba(0, 207, 255, 0.45);
+    box-shadow: 0 0 20px rgba(0, 207, 255, 0.16);
+  }
+  nav button.sel .ico { color: var(--cy); }
+  nav .quote { margin-top: auto; padding: 20px; border-radius: 16px; background: rgba(8, 28, 56, 0.65); border: 1px solid var(--line); font-size: 18px; font-weight: 700; text-align: left; }
+  nav .quote::before { content: ""; display: block; width: 42px; border-top: 3px solid var(--cy); margin-bottom: 10px; }
+
+  main { margin: 0 0 0 256px; max-width: none; padding: 0 32px 32px; gap: 18px; }
+  .col nav { width: 84px; padding: 32px 12px 22px; }
+  .col nav .slogan, .col nav .quote, .col nav button .desk { display: none !important; }
+  .col nav .logo { font-size: 18px; }
+  .col nav button { justify-content: center; padding: 0; }
+  .col main { margin-left: 84px; }
+
+  .top { height: 78px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  h1 { font-size: 34px; }
+  .kpis { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 16px; }
+  .kpis > .kpi { min-height: 112px; padding: 18px 20px; }
+  .kpi b { font-size: 28px; }
+  .cols { grid-template-columns: 1.55fr 1.25fr 0.95fr; gap: 16px; }
+  .stu { grid-template-columns: 1.65fr 1.2fr 0.95fr; }
+  .stu .quote-card { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; justify-content: center; }
+  .stu .upd { grid-column: 1 / 3; }
+  #toast { bottom: 24px; }
+}
+@media print { nav, button, .top, #toast, .backdrop { display: none !important; } body { background: #fff; color: #000; } .card { background: #fff; border: 1px solid #ccc; color: #000; box-shadow: none; } main { margin: 0; } }
+.mob { display: none !important; }
+@media (max-width: 999px) {
+  .mob { display: revert !important; }
+  .mob.stack { display: grid !important; }
+  .mob.who { display: flex !important; }
+  .desk { display: none !important; }
+  .donut { width: 104px; height: 104px; margin: 0; }
+  .donut b { width: 82px; height: 82px; font-size: 17px; }
+}
+svg.chart[aria-label="Attendance trend"] { max-width: 560px; margin-inline: auto; }
+html, body { overflow-x: hidden; }
+main, main > *, .cols > * { min-width: 0; }
+@media (min-width: 1000px) {
+  .cols { grid-template-columns: minmax(0,1.55fr) minmax(0,1.25fr) minmax(0,.95fr); }
+  .stu { grid-template-columns: minmax(0,1.65fr) minmax(0,1.2fr); }
+  nav { overflow-y: auto; overflow-x: hidden; }
+  nav .brand { padding-top: 14px; }
+  nav .logo { font-size: 27px; }
+  nav .slogan { font-size: 8px; }
+  nav button { white-space: nowrap; text-align: left; flex-shrink: 0; }
+  .col-btn { right: 8px; top: 8px; }
+  .col nav .logo { font-size: 16px; }
+}
+@media (min-width: 1000px) and (max-width: 1350px) {
+  .cols:not(.stu) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+#install[hidden] { display: none; }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#030E21">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="app"><p id="boot" style="padding:40px;text-align:center;color:#C6D8F0">Loading MATHLands…</p></div>
+<div id="toast" role="status" hidden></div>
+<button id="install" class="pri" hidden style="position:fixed;right:12px;bottom:84px;z-index:98">Install app</button>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+let ask; const ib = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; ib.hidden = false; });
+ib.onclick = () => { ask.prompt(); ib.hidden = true; };
+addEventListener('appinstalled', () => ib.hidden = true);
+setTimeout(() => { const b = document.getElementById('boot'); if (b) b.textContent = 'Could not load. Check your internet and reload. (This app does not run inside a file preview.)'; }, 8000);
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword as signUp, signInWithEmailAndPassword as signIn, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, getDocFromServer, getDocs, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const config = { apiKey: "AIzaSyA65xEX8qYVRf5NmW_lyuNgYpN9czMKObg", authDomain: "mathlands-cb046.firebaseapp.com", projectId: "mathlands-cb046", storageBucket: "mathlands-cb046.firebasestorage.app", messagingSenderId: "752603337483", appId: "1:752603337483:web:979d7b0c8c2d7b8eb0080e" };
+const app = initializeApp(config), auth = getAuth(app);
+const fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+// separate auth instance: creating a student does not log the admin out
+const maker = initializeAuth(initializeApp(config, 'maker'), { persistence: inMemoryPersistence });
+const mail = id => id.toLowerCase() + '@students.mathlands.com';
+const KEY = 'mathlands-v5';
+const now = new Date(), pad = n => String(n).padStart(2, '0');
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, thisMonth = today.slice(0, 7);
+const blank = () => ({ seq: 0, batches: [], students: [], att: {}, paid: {}, method: {}, notices: [], log: [] });
+let db = blank(), cache = {}, subs = [], ready = false, setup = false, busy = false, pending = 0, backups = [];
+const S = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+function toDocs() {
+  const out = { 'shared/public': { batches: db.batches, notices: db.notices }, 'admin/state': { seq: db.seq, log: db.log } };
+  for (const s of db.students) {
+    const mine = o => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith(s.id + '_')).map(([k, v]) => [k.slice(s.id.length + 1), v]));
+    const att = {}; for (const [k, v] of Object.entries(db.att)) if (v.marks[s.id]) att[k] = { st: v.marks[s.id], topic: v.topic, link: v.link || '' };
+    out['students/' + s.uid] = { ...s, paid: mine(db.paid), method: mine(db.method), att };
+  }
+  return out;
+}
+function fromDocs() {
+  const pub = cache['shared/public'] ? JSON.parse(cache['shared/public']) : {}, st = cache['admin/state'] ? JSON.parse(cache['admin/state']) : {};
+  db = { ...blank(), ...pub, ...st };
+  for (const [path, json] of Object.entries(cache)) {
+    if (!path.startsWith('students/')) continue;
+    const { paid = {}, method = {}, att = {}, ...s } = JSON.parse(json);
+    db.students.push(s);
+    for (const m in paid) db.paid[s.id + '_' + m] = paid[m];
+    for (const m in method) db.method[s.id + '_' + m] = method[m];
+    for (const k in att) { db.att[k] ||= { topic: att[k].topic, link: att[k].link || '', marks: {} }; db.att[k].marks[s.id] = att[k].st; }
+  }
+  db.students.sort((a, b) => a.id.localeCompare(b.id));
+}
+const badge = () => { const e = $('#sync'); e.hidden = navigator.onLine && !pending; e.textContent = navigator.onLine ? 'Saving…' : 'Offline: changes will sync later'; };
+async function save() {
+  if (user !== 'admin' || !ready) return;
+  const want = toDocs(), ops = [];
+  for (const [p, d] of Object.entries(want)) if (S(d) !== cache[p]) { cache[p] = S(d); ops.push([p, d]); }
+  for (const p in cache) if (!want[p]) { delete cache[p]; ops.push([p, null]); }
+  pending++; badge();
+  try {
+    for (let i = 0; i < ops.length; i += 200) {
+      const w = writeBatch(fs);
+      ops.slice(i, i + 200).forEach(([p, d]) => d ? w.set(doc(fs, p), d) : w.delete(doc(fs, p)));
+      await w.commit();
+    }
+  } catch (e) { toast('Cloud save failed: ' + e.code); }
+  pending--; badge();
+}
+const stamp = () => today + '_' + new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+async function cloudBackup(id) {
+  const t = JSON.stringify(db), n = Math.ceil(t.length / 200000);
+  for (let i = 0; i < n; i++) await setDoc(doc(fs, 'backups', id, 'parts', String(i)), { x: t.slice(i * 200000, (i + 1) * 200000) });
+  await setDoc(doc(fs, 'backups', id), { n });
+  const all = (await getDocs(collection(fs, 'backups'))).docs.sort((a, b) => b.id.localeCompare(a.id));
+  for (const old of all.slice(30)) { for (let i = 0; i < old.data().n; i++) await deleteDoc(doc(fs, 'backups', old.id, 'parts', String(i))); await deleteDoc(old.ref); }
+}
+async function readBackup(id) {
+  const parts = (await getDocs(collection(fs, 'backups', id, 'parts'))).docs.sort((a, b) => a.id - b.id);
+  return JSON.parse(parts.map(p => p.data().x).join(''));
+}
+function download(data, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = name; a.click();
+}
+async function account(id, pw) {
+  let u;
+  try { u = (await signUp(maker, mail(id), pw)).user; }
+  catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; u = (await signIn(maker, mail(id), pw)).user; }
+  await signOut(maker); return u.uid;
+}
+async function restore(data) {
+  if (!Array.isArray(data.students) || !Array.isArray(data.batches)) return toast('This is not a MATHLands backup file');
+  if (!confirm('Replace all current data with this backup?')) return;
+  toast('Restoring…');
+  await cloudBackup(stamp() + '_before-restore');
+  const failed = [];
+  for (const s of data.students) { try { s.uid = await account(s.id, s.pass); } catch (e) { failed.push(s.id); } }
+  const next = { ...blank(), ...data, seq: Math.max(data.seq || 0, db.seq) };
+  next.students = next.students.filter(s => s.uid);
+  db = next; await save(); render();
+  toast(failed.length ? 'Restored. Check login for: ' + failed.join(', ') : 'Backup restored');
+}
+function stop() { subs.forEach(f => f()); subs = []; cache = {}; db = blank(); ready = false; backups = []; }
+function refresh() {
+  fromDocs();
+  if (!db.batches.some(b => b.id === sel)) sel = db.batches[0]?.id || '';
+  if (draft && !draft.dirty) draft = null;
+  if (!document.activeElement?.closest?.('#app form')) render();
+}
+const failRead = e => toast('Cannot read cloud data: ' + e.code);
+function watchAdmin() {
+  const got = new Set();
+  const take = (key, snap, apply) => {
+    if (!got.has(key) && snap.metadata.fromCache) return;
+    const first = !ready; apply(); got.add(key);
+    if (got.size < 3) return;
+    ready = true; refresh();
+    if (first) { render(); if (db.students.length) getDocFromServer(doc(fs, 'backups', today)).then(d => d.exists() || cloudBackup(today)).catch(failRead); }
+  };
+  const meta = { includeMetadataChanges: true };
+  subs.push(onSnapshot(collection(fs, 'students'), meta, q => take('s', q, () => {
+    Object.keys(cache).filter(p => p.startsWith('students/')).forEach(p => delete cache[p]);
+    q.forEach(d => cache['students/' + d.id] = S(d.data()));
+  }), failRead));
+  for (const p of ['shared/public', 'admin/state']) subs.push(onSnapshot(doc(fs, p), meta, d => take(p, d, () => { if (d.exists()) cache[p] = S(d.data()); }), failRead));
+  subs.push(onSnapshot(collection(fs, 'backups'), q => { backups = q.docs.map(d => d.id).sort().reverse(); if (ready && tab === 'settings') render(); }));
+}
+function watchStudent(uid) {
+  const path = 'students/' + uid;
+  subs.push(onSnapshot(doc(fs, path), { includeMetadataChanges: true }, d => {
+    if (!d.exists()) { if (!d.metadata.fromCache) { toast('This account has been removed'); signOut(auth); } return; }
+    cache[path] = S(d.data()); user = d.data().id; ready = true; refresh();
+  }, failRead));
+  subs.push(onSnapshot(doc(fs, 'shared/public'), d => { if (d.exists()) cache['shared/public'] = S(d.data()); if (ready) refresh(); }, failRead));
+}
+async function enter(u) {
+  stop();
+  if (!u) { user = null; return render(); }
+  try {
+    const a = await getDocFromServer(doc(fs, 'meta', 'admin')).catch(() => null);
+    const isAdmin = a ? a.data()?.uid === u.uid : !u.email.endsWith('@students.mathlands.com');
+    user = isAdmin ? 'admin' : 'loading'; tab = isAdmin ? 'home' : 'sdash';
+    render();
+    isAdmin ? watchAdmin() : watchStudent(u.uid);
+  } catch (e) { failRead(e); }
+}
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const rs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const mName = m => new Date(m + '-01T00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+const batch = id => db.batches.find(b => b.id === id) || { name: '-', start: thisMonth, end: thisMonth };
+const stu = id => db.students.find(s => s.id === id);
+function months(s) {
+  const b = batch(s.batch), out = []; let [y, m] = b.start.split('-').map(Number);
+  for (let k = b.start; k <= b.end && k < thisMonth;) { out.push(k); if (++m > 12) { m = 1; y++; } k = `${y}-${pad(m)}`; }
+  return out;
+}
+const dues = s => months(s).filter(m => !db.paid[s.id + '_' + m]);
+const history = s => Object.entries(db.att).filter(([, v]) => v.marks[s.id]).map(([k, v]) => ({ date: k.split('_')[0], topic: v.topic, link: v.link, st: v.marks[s.id] })).sort((a, b) => b.date.localeCompare(a.date));
+const pct = h => h.length ? Math.round(h.filter(x => x.st !== 'A').length / h.length * 100) : 0;
+function password() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint32Array(8))].map(n => c[n % c.length]).join(''); }
+function waLink(s) {
+  const num = String(s.phone || '').replace(/\D/g, '').slice(-10);
+  if (num.length < 10) return '#';
+  const t = `MATHLands-এ স্বাগতম, ${s.name}!\nStudent ID: ${s.id}\nPassword: ${s.pass}` + (location.protocol.startsWith('http') ? `\nলগইন: ${location.origin + location.pathname}` : '');
+  return `https://wa.me/91${num}?text=${encodeURIComponent(t)}`;
+}
+function waAbsent(s) {
+  const num = String(s.phone || '').replace(/\D/g, '').slice(-10);
+  if (num.length < 10) return '#';
+  const t = `${s.name} আজকে পড়তে আসিসনি কেন?`;
+  return `https://wa.me/91${num}?text=${encodeURIComponent(t)}`;
+}
+function exportFeesCSV() {
+  const allM = [...new Set(db.students.flatMap(s => months(s)))].sort();
+  const rows = [['Student ID', 'Name', 'Class', 'WhatsApp', 'Monthly Fee', ...allM.map(m => mName(m)), 'Total Paid', 'Total Due']];
+  db.students.forEach(s => {
+    const b = batch(s.batch);
+    const ms = months(s);
+    const paidCount = ms.filter(m => db.paid[s.id + '_' + m]).length;
+    const dueCount = ms.length - paidCount;
+    const statusCols = allM.map(m => {
+      if (!ms.includes(m)) return '-';
+      const p = db.paid[s.id + '_' + m];
+      return p ? `Paid (${db.method[s.id + '_' + m] || 'Cash'})` : 'Due';
+    });
+    rows.push([s.id, s.name, b.name, s.phone, s.fee, ...statusCols, paidCount * s.fee, dueCount * s.fee]);
+  });
+  const m = money();
+  rows.push([]);
+  rows.push(['SUMMARY', 'Overall Collected', m.got, 'Overall Pending Due', m.due, 'Students with Dues', m.n]);
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `MATHLands_Fees_${today}.csv`;
+  a.click();
+  toast('Fees Excel (CSV) exported');
+}
+
+let timer, undo;
+function toast(msg, fn) {
+  const t = $('#toast'); undo = fn;
+  t.innerHTML = esc(msg) + (fn ? ' <button data-a="undo">Undo</button>' : '');
+  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 4000);
+}
+
+// ---- state ----
+let user = null, tab = 'home', sel = '', date = today, draft = null, query = '', created = null, confirmDel = null, receipt = null, menuOpen = false, expandedFee = null;
+let collapsed = false; try { collapsed = localStorage.getItem('ml-col') === '1'; } catch (e) {}
+let role = 'student', range = 'month', method = 'Cash';
+
+const opts = v => db.batches.map(b => `<option value="${b.id}" ${b.id === v ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+const empty = t => `<p class="mu" style="margin:10px 0">${t}</p>`;
+const stName = { P: ['Present', 'ok'], L: ['Late', 'wa'], A: ['Absent', 'no'] };
+
+const I = {
+  home: '<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',
+  att: '<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M9 14l2 2 4-4"/>',
+  fees: '<path d="M6 4h12M6 9h12M6 4c10 0 10 10 0 10l9 7"/>',
+  students: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-7 12-7 12 0M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2 3 5"/>',
+  set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  out: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  rep: '<path d="M5 20v-7M12 20V5M19 20v-11"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/>',
+  P: '<path d="m5 12 4 4 10-10"/>',
+  L: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+  A: '<path d="m7 7 10 10M17 7 7 17"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/>',
+  bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  cap: '<path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
+};
+const ic = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const log = t => { (db.log ||= []).unshift({ d: today, t }); db.log = db.log.slice(0, 20); };
+const nice = x => new Date(x + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const ini = n => esc(n.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase());
+const card = (title, body, to = '', icon = '') => `<section class="card"><div class="row" style="margin-bottom:8px"><h2>${icon ? `<span style="color:var(--cy);display:inline-flex">${ic(icon)}</span>` : ''}${title}</h2>${to ? `<button class="link" data-a="tab" data-v="${to}">View All →</button>` : ''}</div>${body}</section>`;
+const box = (i, l, v, sub = '', c = 'mu') => `<div class="card kpi"><span class="ico-wrap">${ic(i)}</span><span><span class="mu">${l}</span><b>${v}</b>${sub ? `<small class="${c}">${sub}</small>` : ''}</span></div>`;
+const donut = (p, a, b) => `<div class="donut" style="--p:${p}"><b>${a}<span class="mu">${b}</span></b></div>`;
+
+function chart(data) {
+  if (!data.length) return empty('The chart appears after attendance is saved.');
+  const x = i => data.length < 2 ? 180 : 40 + i * 300 / (data.length - 1), y = v => 120 - v;
+  const pts = data.map((p, i) => x(i) + ',' + y(p.v)).join(' '), last = data[data.length - 1];
+  return `<svg class="chart" viewBox="0 -8 360 158" role="img" aria-label="Attendance trend">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00CFFF" stop-opacity="0.32"/><stop offset="100%" stop-color="#00CFFF" stop-opacity="0"/></linearGradient></defs>
+    ${[0, 25, 50, 75, 100].map(v => `<path d="M36 ${y(v)}H350" stroke="rgba(255,255,255,0.06)"/><text x="0" y="${y(v) + 3}">${v}%</text>`).join('')}
+    <polygon points="${x(0)},120 ${pts} ${x(data.length - 1)},120" fill="url(#cg)"/>
+    <polyline points="${pts}" fill="none" stroke="#00CFFF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${data.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#06162E" stroke="#00CFFF" stroke-width="2.2"/><text x="${x(i)}" y="140" text-anchor="middle">${p.l}</text>`).join('')}
+    <rect x="${x(data.length - 1) - 20}" y="${y(last.v) - 24}" width="40" height="18" rx="9" fill="#0B2244" stroke="#00CFFF" stroke-width="1"/>
+    <text x="${x(data.length - 1)}" y="${y(last.v) - 12}" text-anchor="middle" style="fill:#fff;font-size:9px;font-weight:700">${last.v}%</text>
+  </svg>`;
+}
+const trend = () => {
+  const by = {}; Object.entries(db.att).forEach(([k, v]) => (by[k.split('_')[0]] ||= []).push(...Object.values(v.marks)));
+  return Object.keys(by).sort().slice(-7).map(k => ({ l: nice(k).slice(0, 6), v: pct(by[k].map(st => ({ st }))) }));
+};
+const money = () => {
+  let got = 0, due = 0, n = 0, month = 0;
+  db.students.forEach(s => {
+    const u = dues(s).length; due += u * s.fee; n += u ? 1 : 0;
+    months(s).forEach(m => { const p = db.paid[s.id + '_' + m]; if (p) { got += s.fee; if (p.startsWith(thisMonth)) month += s.fee; } });
+  });
+  return { got, due, n, month, rate: got + due ? Math.round(got / (got + due) * 100) : 0 };
+};
+const notices = () => db.notices.slice(0, 3).map(n => `<div class="row" style="align-items:flex-start"><span><b>${esc(n.t)}</b><br><span class="mu">${esc(n.x)}</span></span><span class="notice-badge">${nice(n.d).slice(0, 6)}</span></div>`).join('') || empty('No notices yet.');
+const notes = l => { if (!l) return ''; const id = l.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/), file = id && l.includes('drive.google.com') && !l.includes('/folders/');
+  return `<a class="btn" target="_blank" rel="noopener" href="${esc(l)}">View notes</a>${file ? `<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${id[1] || id[2]}">Download</a>` : ''}`; };
+const table = h => h.map(x => `<div class="row"><span><b>${nice(x.date)}</b><br><span class="mu">${esc(x.topic || 'Class')}</span><br>${notes(x.link)}</span><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span></div>`).join('') || empty('No classes recorded yet.');
+const hello = (a, b, c) => `<div class="row" style="margin-bottom:4px"><div><h1>${a} <em>${b}</em></h1><span class="mu">${c}</span></div><span class="date-pill">${ic('att')}${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span></div>`;
+
+const views = {
+  home() {
+    const m = money(), t = Object.entries(db.att).filter(([k]) => k.startsWith(today + '_')).flatMap(([, v]) => Object.values(v.marks)), p = t.filter(x => x === 'P').length, joined = db.students.filter(x => (x.d || '').startsWith(thisMonth)).length;
+    const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = `${lm.getFullYear()}-${pad(lm.getMonth() + 1)}`; let before = 0; db.students.forEach(x => months(x).forEach(k => { if ((db.paid[x.id + '_' + k] || '').startsWith(prev)) before += x.fee; }));
+    const ch = before ? Math.round((m.month - before) / before * 100) : null;
+    const q = (v, i, l, c = '') => `<button class="qa-btn ${c}" data-a="tab" data-v="${v}">${ic(i)}${l}</button>`;
+    return `${hello('Welcome Back,', 'Admin!', 'Here’s what’s happening at MATHLands today.')}${db.batches.length ? '' : '<button class="pri" data-a="tab" data-v="settings" style="justify-self:start">Add your first batch</button>'}
+    <div class="kpis">${box('students', 'Total Students', db.students.length, joined ? '↑ +' + joined + ' this month' : '', 'ok')}${box('att', 'Present Today', p + (t.length ? ` <span class="mu" style="font-size:16px">(${Math.round(p / t.length * 100)}%)</span>` : ''))}${box('fees', 'Total Fees (This Month)', rs(m.month), ch === null ? '' : (ch < 0 ? '↓ ' : '↑ +') + ch + '% vs last month', ch < 0 ? 'no' : 'ok')}${box('card', 'Pending Dues', rs(m.due), '⚠ ' + m.n + ' students', 'no')}</div>
+    <div class="cols">${card('Attendance Overview', chart(trend()), 'reports', 'rep')}${card('Fees Collection', `<div class="row" style="justify-content:space-around;margin-top:8px">${donut(m.rate, m.rate + '%', 'Collected')}<div class="stack" style="gap:12px"><span><em style="margin-right:6px">●</em> Collected <b style="margin-left:8px">${rs(m.got)}</b></span><span class="mu"><span style="margin-right:6px">●</span> Pending <b style="color:#fff;margin-left:8px">${rs(m.due)}</b></span></div></div>`, 'fees', 'fees')}
+    ${card('Quick Actions', `<div class="stack" style="margin-top:6px;gap:8px">${q('students', 'students', '+ Add Student', 'pri')}${q('att', 'att', 'Mark Attendance')}${q('fees', 'fees', 'Record Fees')}${q('reports', 'rep', 'View Reports')}</div>`, '', 'bolt')}</div>
+    <div class="cols">${card('Recent Activities', `<div class="list time">${(db.log || []).slice(0, 4).map(x => `<div class="row"><span>${esc(x.t)}</span><span class="mu">${nice(x.d)}</span></div>`).join('') || empty('Nothing yet.')}</div>`, '', 'clock')}
+    ${card('Classes Overview', `<div class="cls">${db.batches.slice(0, 6).map(b => `<div class="card" data-a="goClass" data-v="${b.id}"><b>${esc(b.name)}</b><br><span class="mu">${db.students.filter(s => s.batch === b.id).length} Students</span></div>`).join('')}</div>`, 'settings', 'cap')}</div>`;
+  },
+
+  students() {
+    const list = db.students.filter(s => (s.name + s.id).toLowerCase().includes(query.toLowerCase()));
+    return `<h1>Student Management</h1><div class="search" style="max-width:none">${ic('search')}<input data-c="query" value="${esc(query)}" placeholder="Search students by name or ID..." aria-label="Search students"></div>
+    ${created ? `<div class="card row" style="border-color:var(--ok)"><b>${esc(created.name)}: ${created.id}, password ${created.pass}</b><a class="btn wa-btn" target="_blank" rel="noopener" href="${waLink(created)}">${ic('wa')}Send on WhatsApp</a></div>` : ''}
+    <div class="card list">${list.map(s => `<div class="row"><span class="who"><span class="av">${ini(s.name)}</span><span><b>${esc(s.name)}</b><br><span class="mu">${esc(batch(s.batch).name)} • ${s.id} • Pass: ${s.pass}</span></span></span><span class="row" style="gap:6px"><a class="btn wa-btn" target="_blank" rel="noopener" href="${waLink(s)}">${ic('wa')}WhatsApp</a> <button class="no" data-a="del" data-id="${s.id}">${confirmDel === s.id ? 'Confirm' : 'Delete'}</button></span></div>`).join('') || empty('No students found.')}</div>
+    <h2>Add New Student</h2><form class="card kpis" data-f="student"><label>Full Name<input name="name" required></label><label>WhatsApp Number<input name="phone" inputmode="numeric" pattern="[0-9]{10}" required></label><label>Batch / Class<select name="batch" required>${opts(sel)}</select></label><label>Monthly Fee (₹)<input name="fee" type="number" min="0" required></label><button class="pri" style="align-self:end">+ Add Student</button></form>`;
+  },
+
+  att() {
+    const list = db.students.filter(s => s.batch === sel), key = date + '_' + sel;
+    if (!draft || draft.key !== key) { const v = db.att[key]; draft = { key, topic: v ? v.topic : '', link: v?.link || '', marks: { ...(v && v.marks) } }; }
+    return `<h1>Mark Attendance</h1><div class="card kpis" style="--n:3"><label>Date<input type="date" data-c="date" value="${date}" max="${today}"></label><label>Select Class<select data-c="sel">${opts(sel)}</select></label><label>Today’s Lesson<input data-c="topic" value="${esc(draft.topic)}" placeholder="e.g. Quadratic Equations"></label><label style="grid-column:1/-1">Notes PDF (Google Drive link)<input type="url" data-c="link" value="${esc(draft.link)}" placeholder="https://drive.google.com/file/d/…"></label></div><button data-a="all" style="justify-self:start">✓ Mark All Present</button>
+    <div class="card list">${list.map(s => `<div class="row"><span class="who"><span class="av">${ini(s.name)}</span><span><b>${esc(s.name)}</b><br><span class="mu">${s.id}</span></span></span><span class="att">${['P', 'L', 'A'].map(k => `<button class="${stName[k][1]} ${draft.marks[s.id] === k ? 'on' : ''}" aria-pressed="${draft.marks[s.id] === k}" data-a="mark" data-id="${s.id}" data-v="${k}">${ic(k)}${stName[k][0]}</button>`).join('')}${draft.marks[s.id] === 'A' ? `<a class="btn wa-btn" target="_blank" rel="noopener" href="${waAbsent(s)}" style="min-height:52px">${ic('wa')}WhatsApp</a>` : ''}</span></div>`).join('') || empty('No students in this class.')}</div><button class="pri" data-a="saveAtt" style="justify-self:start;min-width:200px">Save Attendance ✓</button>
+    <h2>Class Diary</h2><div class="card list">${Object.entries(db.att).filter(([k]) => k.endsWith('_' + sel)).sort().reverse().map(([k, v]) => `<div class="row"><span><b>${nice(k.split('_')[0])}</b><br><span class="mu">${esc(v.topic || 'Class')}</span></span><span class="row" style="gap:6px">${notes(v.link)}<button data-a="editDay" data-v="${k.split('_')[0]}">Edit</button></span></div>`).join('') || empty('No classes recorded yet.')}</div>`;
+  },
+
+  fees() {
+    const m = money();
+    return `<div class="row"><h1>Fees &amp; Payments</h1><button class="pri" data-a="exportFees">${ic('dl')}Export Fees Excel (CSV)</button></div>
+    <div class="card kpis" style="--n:2"><label>Select Class<select data-c="sel">${opts(sel)}</select></label><label>Payment Method<select data-c="method">${['Cash', 'UPI'].map(x => `<option ${x === method ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+    ${receipt ? `<div class="card stack" style="border-color:var(--cy)"><div class="row"><div class="logo">MATH<i>Lands</i></div><button class="link" data-a="closeRec">Close ✕</button></div><div>Receipt: <b>${esc(receipt.name)}</b> (${receipt.id})<br>${mName(receipt.m)} • <b>${rs(receipt.fee)}</b> • ${receipt.method}<br>Paid on ${nice(receipt.date)}</div><button class="pri" data-a="print" style="justify-self:start">${ic('dl')}Print / Save PDF</button></div>` : ''}
+    ${db.students.filter(s => s.batch === sel).map(s => {
+      const ms = months(s);
+      const dueList = ms.filter(m => !db.paid[s.id + '_' + m]);
+      const paidList = ms.filter(m => db.paid[s.id + '_' + m]);
+      const isOpen = expandedFee === s.id;
+      return `<div class="card stack">
+        <div class="row" data-a="toggleFee" data-id="${s.id}" style="cursor:pointer">
+          <span class="who"><span class="av">${ini(s.name)}</span><span><b>${esc(s.name)}</b><br><span class="mu">${s.id} • Tap to ${isOpen ? 'hide' : 'view'} paid (${paidList.length})</span></span></span>
+          <b class="${dueList.length ? 'no' : 'ok'}">${dueList.length ? rs(dueList.length * s.fee) + ' due' : 'All Clear ✓'}</b>
+        </div>
+        ${dueList.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${dueList.map(m => `<button class="no" data-a="pay" data-id="${s.id}" data-v="${m}">${mName(m)} • Due</button>`).join('')}</div>` : `<div class="ok" style="font-size:12px">No pending dues!</div>`}
+        ${isOpen ? `<div style="border-top:1px solid var(--line);padding-top:10px"><div class="mu" style="margin-bottom:8px">Paid History (${paidList.length})</div><div style="display:flex;flex-wrap:wrap;gap:8px">${paidList.length ? paidList.map(m => `<span class="fee-pill ok"><button class="link ok" data-a="pay" data-id="${s.id}" data-v="${m}">${mName(m)} ✓</button><button data-a="admRec" data-id="${s.id}" data-v="${m}" title="Download Receipt">${ic('dl')}Receipt</button></span>`).join('') : '<span class="mu">No payments yet.</span>'}</div></div>` : ''}
+      </div>`;
+    }).join('') || empty('No students in this class.')}
+    <div class="card mu">Overall Collected: <b class="ok">${rs(m.got)}</b> • Total Pending: <b class="no">${rs(m.due)}</b> (${m.n} students)</div>`;
+  },
+
+  reports() {
+    const m = money();
+    return `<div class="row"><h1>Reports</h1><div class="row" style="gap:8px"><button data-a="exportFees">${ic('dl')}Fees Excel (CSV)</button><button class="pri" data-a="print">Print Report</button></div></div>
+    ${card('Attendance Trend', chart(trend()), '', 'rep')}
+    ${card('Student Attendance & Dues', `<div class="list">${db.students.map(s => `<div class="row"><span><b>${esc(s.name)}</b> <span class="mu">(${s.id})</span></span><span><b>${history(s).length ? pct(history(s)) + '%' : '–'}</b> <span class="no" style="margin-left:10px">${rs(dues(s).length * s.fee)} due</span></span></div>`).join('') || empty('No students yet.')}</div>`)}
+    <div class="card row"><span>Total Collected: <b class="ok">${rs(m.got)}</b> • Total Pending: <b class="no">${rs(m.due)}</b></span><span class="mu">${m.n} students have dues</span></div>`;
+  },
+
+  notices() {
+    return `<h1>Notices</h1><form class="card stack" data-f="notice"><label>Title<input name="t" placeholder="e.g. Exam Schedule" required></label><label>Message<input name="x" placeholder="Write your notice details..." required></label><button class="pri" style="justify-self:start">Publish Notice</button></form><div class="card list">${notices()}</div>`;
+  },
+
+  settings() {
+    return `<h1>Settings</h1><form class="card kpis" data-f="batch"><label>Batch Name<input name="name" placeholder="e.g. Class 10" required></label><label>Start Month<input type="month" name="start" required></label><label>End Month<input type="month" name="end" required></label><button class="pri" style="align-self:end">Add Batch</button></form>${db.batches.map(b => `<form class="card kpis" data-f="editBatch" data-id="${b.id}"><label>Batch Name<input name="name" value="${esc(b.name)}" required></label><label>Start Month<input type="month" name="start" value="${b.start}" required></label><label>End Month<input type="month" name="end" value="${b.end}" required></label><button style="align-self:end">Save changes</button></form>`).join('')}<div class="row" style="justify-content:flex-start"><button class="no" data-a="clear">${confirmDel === 'all' ? 'Tap again to erase everything' : 'Clear all data'}</button><button data-a="out">Log out</button></div>
+    <h2>Backup</h2><div class="card stack"><div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="pri" data-a="dl">Download backup</button><button data-a="bk">Back up to cloud now</button>${localStorage.getItem('mathlands-v5') ? '<button data-a="old">Import old data from this device</button>' : ''}</div><label>Restore from a backup file<input type="file" accept=".json" data-c="restore"></label></div>
+    <div class="card list">${backups.map(id => `<div class="row"><b>${id}</b><span class="row" style="gap:6px"><button data-a="cdl" data-id="${id}">Download</button><button data-a="cres" data-id="${id}">Restore</button></span></div>`).join('') || empty('No cloud backups yet.')}</div>`;
+  },
+
+  sdash() {
+    const s = stu(user), h = history(s), dueMonths = dues(s), due = dueMonths.length * s.fee, all = months(s), paid = all.filter(m => db.paid[s.id + '_' + m]), last = paid.map(m => db.paid[s.id + '_' + m]).sort().pop(), c = k => h.filter(x => x.st === k).length;
+    const k = (i, l, v, sub, cl, extra = '') => `<div class="card kpi"><span class="ico-wrap">${ic(i)}</span><span><span class="mu">${l}</span><b>${v}</b><small class="${cl}">${sub}</small></span>${extra}</div>`;
+    const P = h.slice(0, 10).reverse(), pts = P.map((_, i) => `${i / Math.max(P.length - 1, 1) * 100},${46 - pct(P.slice(0, i + 1)) * .4}`).join(' '), pc = h.length ? pct(h) + '%' : '–';
+    const dueChips = dueMonths.length ? `<div class="card stack" style="border-color:rgba(255,84,104,0.35)"><div class="row"><b>Pending Due Months (${dueMonths.length})</b><b class="no">Total: ${rs(due)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${dueMonths.map(m => `<span class="due-chip">${mName(m)} • ${rs(s.fee)}</span>`).join('')}</div></div>` : '';
+    return `<div class="row desk" style="margin-bottom:4px"><div class="who" style="gap:24px">${grad('big-av')}<div><h1>Hello, <em>${esc(s.name)}!</em></h1></div></div><div class="card who" style="padding:12px 20px">${ic('cap')}<span><b>${esc(batch(s.batch).name)} • ${s.id}</b><br><span class="mu">MATHLands Student</span></span></div></div>
+    <div class="mob stack"><div class="card who">${donut(h.length ? pct(h) : 0, pc, '')}<span><b>Attendance</b><br><span class="mu">All classes so far</span></span></div>
+    ${dueChips}
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${['P', 'A', 'L'].map(x => `<div class="card ${stName[x][1]}" style="text-align:center;padding:12px">${ic(x)}<br><span class="mu">${stName[x][0]}</span><br><b style="font-size:20px">${c(x)}</b></div>`).join('')}</div><h2>Quick Access</h2><div class="kpis"><button class="card" data-a="tab" data-v="satt">${ic('att')}Attendance</button><button class="card" data-a="tab" data-v="sfees">${ic('fees')}Fees</button></div></div>
+    <div class="desk stack"><div class="kpis" style="--n:3">
+      ${k('att', 'Attendance', pc, h.length ? c('P') + c('L') + ' of ' + h.length + ' classes' : '', 'ok', `<svg class="spark" viewBox="0 0 100 50" preserveAspectRatio="none"><polyline fill="none" stroke="#00CFFF" stroke-width="2.5" stroke-linecap="round" points="${pts}"/></svg>`)}
+      ${k('fees', 'Due Amount', rs(due), due ? dueMonths.length + ' month(s) pending' : 'All clear!', due ? 'no' : 'ok', due ? '' : `<span class="check-circle">${ic('P')}</span>`)}
+      ${k('card', 'Last Payment', last ? rs(s.fee) : '–', last ? nice(last) : 'No payment yet', 'mu', `<span class="arrow-circle">${ic('arrow')}</span>`)}
+    </div>
+    ${dueChips}
+    <div class="cols stu">${card('Attendance History', `<div class="tbl mu"><span>Date</span><span>Status</span><span>Topics</span></div>${h.slice(0, 4).map(x => `<div class="tbl"><span>${nice(x.date)}</span><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span><span>${esc(x.topic || 'Class')}<br>${notes(x.link)}</span></div>`).join('') || empty('No records yet.')}`, 'satt', 'att')}
+    ${card('Fees Summary', `<div class="row" style="justify-content:space-around;margin-top:8px">${donut(all.length ? Math.round(paid.length / all.length * 100) : 0, rs(paid.length * s.fee), 'Paid')}<div class="stack" style="gap:12px"><span><em style="margin-right:6px">●</em> Paid <b style="margin-left:8px">${rs(paid.length * s.fee)}</b></span><span class="mu"><span style="margin-right:6px">●</span> Due <b style="color:#fff;margin-left:8px">${rs(due)}</b></span></div></div>`, 'sfees', 'fees')}
+    </div></div>`;
+  },
+
+  satt() {
+    const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = `${lm.getFullYear()}-${pad(lm.getMonth() + 1)}`, h = history(stu(user)).filter(x => range === 'all' || x.date.startsWith(range === 'month' ? thisMonth : prev));
+    return `<h1>Attendance</h1><div class="seg">${[['month', 'This Month'], ['last', 'Last Month'], ['all', 'All']].map(([k, l]) => `<button class="${range === k ? 'pri' : ''}" data-a="range" data-v="${k}">${l}</button>`).join('')}</div><div class="card list">${table(h)}</div>${h.length && pct(h) >= 85 ? '<div class="card" style="border-color:rgba(0,207,255,0.35)">🏆 <b>Keep it up!</b><br><span class="mu">Your attendance is excellent.</span></div>' : ''}`;
+  },
+
+  sfees() {
+    const s = stu(user), all = months(s).slice().reverse();
+    return `<h1>Fees</h1>${receipt ? `<div class="card stack" style="border-color:var(--cy)"><div class="row"><div class="logo">MATH<i>Lands</i></div><button class="link" data-a="closeRec">Close ✕</button></div><div>Receipt: <b>${esc(s.name)}</b> (${s.id})<br>${mName(receipt.m)} • ${rs(s.fee)} • ${receipt.method}<br>Paid on ${nice(receipt.date)}</div><button class="pri" data-a="print" style="justify-self:start">${ic('dl')}Print / Save PDF</button></div>` : ''}${all.map(m => { const k = s.id + '_' + m, p = db.paid[k]; return `<div class="card row"><span><span class="mu">${mName(m)}</span><br><b style="font-size:24px">${rs(s.fee)}</b><br><span class="mu">${p ? 'Paid on ' + nice(p) + ' • ' + (db.method[k] || 'Cash') : 'Not paid yet'}</span></span>${p ? `<button class="ok" data-a="stuRec" data-v="${m}">${ic('dl')}Receipt</button>` : '<span class="tag no">Due</span>'}</div>`; }).join('') || empty('No fee month due yet.')}${all.length && !dues(s).length ? '<div class="card" style="border-color:rgba(34,211,138,0.35)">🏆 <b>Well Done!</b><br><span class="mu">All fees are up to date.</span></div>' : ''}`;
+  },
+
+  sprof() {
+    const s = stu(user);
+    return `<h1>Profile</h1><div class="card list"><div class="row"><span class="mu">Name</span><b>${esc(s.name)}</b></div><div class="row"><span class="mu">Student ID</span><b>${s.id}</b></div><div class="row"><span class="mu">Class</span><b>${esc(batch(s.batch).name)}</b></div><div class="row"><span class="mu">WhatsApp</span><b>${esc(s.phone)}</b></div></div><button data-a="out" style="justify-self:start">Log out</button>`;
+  }
+};
+
+const brand = '<div class="logo">MATH<i>Lands</i></div><div class="slogan">WHERE CURIOSITY DEMANDS PROOF</div>';
+const grad = c => `<svg class="grad ${c}" viewBox="0 0 48 48" aria-hidden="true"><path fill="#041834" d="M24 9 42 17 24 25 6 17zM15 24q9 5 18 0v5q-2 8-9 8t-9-8zM10 48q1-12 14-9 13-3 14 9z"/></svg>`;
+
+function render() {
+  const app = $('#app');
+  if (user && !ready) { app.innerHTML = '<div class="login"><div class="login-box">Loading from cloud…</div></div>'; return; }
+  app.className = (menuOpen ? 'open ' : '') + (collapsed ? 'col' : '');
+  if (!user) {
+    const a = setup || role === 'admin', f = (n, t, ph, i) => `<div class="field">${ic(i)}<input name="${n}" ${n === 'pw' ? 'id="pw"' : ''} type="${t}" placeholder="${ph}" aria-label="${ph}" ${n === 'id' ? '' : 'minlength="6"'} required>${n === 'pw' ? '<button type="button" data-a="eye" aria-label="Show password">👁</button>' : ''}</div>`;
+    const title = setup && role === 'admin' ? 'Create admin account' : role === 'admin' ? 'Admin Login' : 'Student Login';
+    const adm = role === 'admin';
+    app.innerHTML = `<div class="login"><div class="login-box"><div>${brand}</div><h1 style="font-size:24px">${title}</h1><form class="stack" data-f="login">${f('id', adm ? 'email' : 'text', adm ? 'Admin Email' : 'Student ID', 'user')}${f('pw', 'password', 'Password', 'lock')}${setup && adm ? f('pw2', 'password', 'Confirm Password', 'lock') : ''}<button class="pri">${setup && adm ? 'Create account' : 'Login'}</button></form>${adm && !setup ? '<button class="link" data-a="forgot" style="margin:auto">Forgot password?</button>' : ''}<button class="link" data-a="role" data-v="${adm ? 'student' : 'admin'}" style="margin:auto">${adm ? 'Back to Student Login' : 'Admin Login'}</button></div></div>`;
+    return;
+  }
+  const adm = user === 'admin';
+  const T = adm
+    ? [['home', 'Dashboard', 'home'], ['students', 'Students', 'students', 'Student Management'], ['att', 'Attendance', 'att', 'Attendance Management'], ['fees', 'Fees', 'fees', 'Fees & Payments'], ['reports', 'Reports', 'rep', 'Reports', 1], ['settings', 'Settings', 'set', 'Settings', 1]]
+    : [['sdash', 'Home', 'home'], ['satt', 'Attendance', 'att'], ['sfees', 'Fees', 'fees'], ['sprof', 'Profile', 'user']];
+  const name = adm ? 'Admin' : stu(user).name, root = tab === 'home' || tab === 'sdash';
+  app.innerHTML = `<div class="backdrop" data-a="closeMenu"></div>
+  <main class="stack">
+    <div class="top">
+      <button class="icon ${root ? 'menu' : 'back'}" data-a="${root ? 'menu' : 'tab'}" data-v="${adm ? 'home' : 'sdash'}" aria-label="${root ? 'Menu' : 'Back'}">${root ? '☰' : '←'}</button>
+      ${adm ? `<div class="search">${ic('search')}<input data-c="find" placeholder="Search students..." aria-label="Search students"></div>` : ''}
+      <button class="icon desk" data-a="tab" data-v="${adm ? 'settings' : 'sprof'}" style="gap:10px"><span class="av" style="width:36px;height:36px">${esc(name[0])}</span><span>${esc(name)} ⌄</span></button>
+    </div>
+    ${!adm && tab === 'sdash' ? `<div class="card who mob">${grad('')}<span><b>${esc(name)}</b><br><span class="mu">${esc(batch(stu(user).batch).name)} • ${user}</span></span></div>` : ''}
+    ${views[tab]()}
+  </main>
+  <nav>
+    <button class="col-btn" data-a="collapse" aria-label="Toggle sidebar">${collapsed ? '›' : '‹'}</button>
+    <div class="d brand">${brand}</div>
+    ${T.map(([k, l, i, long, more]) => `<button data-a="tab" data-v="${k}" title="${long || l}" class="${tab === k ? 'sel' : ''} ${more ? 'more' : ''}">${ic(i)}<span class="mob">${l}</span><span class="desk">${long || l}</span></button>`).join('')}
+  </nav>`;
+}
+
+addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const { a, id, v } = b.dataset;
+  if (a === 'menu') { menuOpen = true; return render(); }
+  if (a === 'closeMenu') { menuOpen = false; return render(); }
+  if (a === 'collapse') { collapsed = !collapsed; try { localStorage.setItem('ml-col', collapsed ? '1' : '0'); } catch (e) {} return render(); }
+  if (a === 'eye') { const p = $('#pw'); p.type = p.type === 'password' ? 'text' : 'password'; return; }
+  if (a !== 'del' && a !== 'clear') confirmDel = null;
+  if (a === 'tab') { tab = v; created = receipt = null; menuOpen = false; scrollTo(0, 0); }
+  if (a === 'goClass') { sel = v; tab = 'students'; }
+  if (a === 'toggleFee') { expandedFee = expandedFee === id ? null : id; return render(); }
+  if (a === 'role') role = v;
+  if (a === 'range') range = v;
+  if (a === 'admRec') { const s = stu(id), k = id + '_' + v; receipt = { name: s.name, id: s.id, fee: s.fee, m: v, date: db.paid[k], method: db.method[k] || 'Cash' }; scrollTo(0, 0); }
+  if (a === 'stuRec') { const k = user + '_' + v; receipt = { m: v, date: db.paid[k], method: db.method[k] || 'Cash' }; scrollTo(0, 0); }
+  if (a === 'closeRec') receipt = null;
+  if (a === 'exportFees') return exportFeesCSV();
+  if (a === 'out') { draft = created = receipt = null; query = ''; menuOpen = false; return signOut(auth); }
+  if (a === 'forgot') { const m = $('[name=id]').value.trim(); if (!m) return toast('Type your admin email first'); return sendPasswordResetEmail(auth, m).then(() => toast('Reset link sent')).catch(x => toast(x.code)); }
+  const fail = x => toast('Backup failed: ' + (x.code || x.message));
+  if (a === 'dl') return download(db, `MATHLands_Backup_${stamp()}.json`);
+  if (a === 'bk') return cloudBackup(stamp()).then(() => toast('Cloud backup saved')).catch(fail);
+  if (a === 'cdl') return readBackup(id).then(d => download(d, `MATHLands_Backup_${id}.json`)).catch(fail);
+  if (a === 'cres') return readBackup(id).then(restore).catch(fail);
+  if (a === 'old') return restore(JSON.parse(localStorage.getItem('mathlands-v5'))).catch(fail);
+  if (a === 'mark') { draft.marks[id] = v; draft.dirty = true; }
+  if (a === 'editDay') { date = e.target.closest('[data-v]').dataset.v; draft = null; }
+  if (a === 'all') { db.students.filter(s => s.batch === sel).forEach(s => draft.marks[s.id] = 'P'); draft.dirty = true; }
+  if (a === 'saveAtt') {
+    const l = db.students.filter(s => s.batch === sel);
+    if (!l.length || l.some(s => !draft.marks[s.id])) return toast('Mark every student first');
+    if (draft.link.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(draft.link.trim())) return toast('Paste a Google Drive link (https://drive.google.com/…)');
+    db.att[draft.key] = { topic: draft.topic.trim(), link: draft.link.trim(), marks: { ...draft.marks } }; draft.dirty = false; log('Attendance updated for ' + batch(sel).name); save(); toast('Attendance saved');
+  }
+  if (a === 'pay') {
+    const k = id + '_' + v, old = db.paid[k], om = db.method[k];
+    if (old) delete db.paid[k]; else { db.paid[k] = today; db.method[k] = method; }
+    log((old ? 'Fee marked due: ' : 'Fee received: ') + stu(id).name); save();
+    toast(mName(v) + (old ? ' marked due' : ' marked paid'), () => { if (old) { db.paid[k] = old; db.method[k] = om; } else delete db.paid[k]; save(); render(); });
+  }
+  if (a === 'undo') { $('#toast').hidden = true; return undo && undo(); }
+  if (a === 'del') { if (confirmDel !== id) confirmDel = id; else { db.students = db.students.filter(s => s.id !== id); if (created && created.id === id) created = null; confirmDel = null; save(); } }
+  if (a === 'clear') { if (confirmDel !== 'all') confirmDel = 'all'; else { cloudBackup(stamp() + '_before-clear').then(() => { db.students = []; db.att = {}; db.paid = {}; db.method = {}; db.notices = []; db.log = []; save(); render(); }).catch(x => toast('Not cleared, backup failed: ' + x.code)); confirmDel = null; } }
+  if (a === 'print') return print();
+  render();
+});
+
+addEventListener('change', e => {
+  const c = e.target.dataset.c, v = e.target.value; if (!c) return;
+  if (c === 'topic' || c === 'link') { draft[c] = v; draft.dirty = true; return; }
+  if (c === 'restore') return e.target.files[0]?.text().then(t => restore(JSON.parse(t))).catch(x => toast('Restore failed: ' + (x.code || x.message)));
+  if (c === 'method') { method = v; return; }
+  if (c === 'find') { query = v; tab = 'students'; }
+  if (c === 'query') query = v;
+  if (c === 'sel') sel = v;
+  if (c === 'date') date = v || today;
+  render();
+});
+
+addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, x = Object.fromEntries(new FormData(f));
+  if (busy) return;
+  if (f.dataset.f === 'login') {
+    const id = x.id.trim(); busy = true;
+    try {
+      if (role !== 'admin') await enter((await signIn(auth, mail(id), x.pw)).user);
+      else if (setup) {
+        if (x.pw !== x.pw2) { busy = false; return toast('Passwords do not match'); }
+        const u = (await signUp(auth, id, x.pw).catch(er => { if (er.code === 'auth/email-already-in-use') return signIn(auth, id, x.pw); throw er; })).user;
+        await setDoc(doc(fs, 'meta', 'admin'), { uid: u.uid }); setup = false; await enter(u);
+      } else {
+        const u = (await signIn(auth, id, x.pw)).user;
+        if ((await getDocFromServer(doc(fs, 'meta', 'admin'))).data()?.uid !== u.uid) { await signOut(auth); toast('This is not the admin account'); }
+        else await enter(u);
+      }
+    } catch (er) { toast(/invalid|wrong|not-found/.test(er.code) ? 'Wrong ID/email or password' : 'Login failed: ' + er.code); }
+    busy = false; return;
+  }
+  if (f.dataset.f === 'student') {
+    busy = true; toast('Creating student account…');
+    try {
+      let n = db.seq, uid, sid, pass = password();
+      while (!uid) {
+        sid = 'ML-' + String(++n).padStart(4, '0');
+        try { uid = (await signUp(maker, mail(sid), pass)).user.uid; } catch (er) { if (er.code !== 'auth/email-already-in-use') throw er; }
+      }
+      await signOut(maker);
+      db.seq = n; created = { uid, id: sid, name: x.name.trim(), phone: x.phone, batch: x.batch, fee: Number(x.fee), d: today, pass };
+      db.students.push(created); sel = x.batch; log('New student: ' + created.name); save(); f.reset(); document.activeElement.blur();
+    } catch (er) { toast('Could not create student: ' + er.code); }
+    busy = false;
+  }
+  if (f.dataset.f === 'notice') { db.notices.unshift({ d: today, t: x.t.trim(), x: x.x.trim() }); log('Notice published: ' + x.t); save(); }
+  if (f.dataset.f === 'editBatch') { if (x.end < x.start) return toast('End month is before start month'); Object.assign(db.batches.find(b => b.id === f.dataset.id), { name: x.name.trim(), start: x.start, end: x.end }); save(); toast('Batch updated'); }
+  if (f.dataset.f === 'batch') { if (x.end < x.start) return toast('End month is before start month'); db.batches.push({ id: 'b' + Date.now(), name: x.name.trim(), start: x.start, end: x.end }); save(); }
+  document.activeElement?.blur(); render(); scrollTo(0, 0);
+});
+
+addEventListener('online', badge); addEventListener('offline', badge);
+render();
+getDocFromServer(doc(fs, 'meta', 'admin')).then(d => { setup = !d.exists(); if (setup) role = 'admin'; }).catch(e => toast('Check Firestore setup and rules: ' + e.code))
+  .finally(() => onAuthStateChanged(auth, u => { if (!busy) enter(u); }));
+</script>
+<div id="sync" class="card" hidden style="position:fixed;left:12px;bottom:84px;z-index:99;padding:6px 12px"></div>
+</body>
+</html>
