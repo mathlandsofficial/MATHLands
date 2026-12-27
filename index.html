@@ -361,6 +361,18 @@ main, main > *, .cols > * { min-width: 0; }
   .top.stu-top { display: none; }
   .top .back { align-self: flex-start; border: 1px solid var(--line); border-radius: 12px; min-width: 44px; justify-content: center; align-items: center; }
 }
+.col-btn { display: none !important; }
+.top > .icon.desk { margin-left: auto; }
+.hi h1 { margin: 4px 0 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tiles .card { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; }
+.tiles b { font-size: 24px; }
+@media (max-width: 999px) {
+  main { padding-top: calc(32px + env(safe-area-inset-top)); }
+  .hi { margin-bottom: 8px; }
+  .hi h1 { font-size: 32px; }
+  .donut { width: 96px; height: 96px; }
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#030E21">
@@ -574,7 +586,7 @@ function toast(msg, fn) {
 
 // ---- state ----
 let user = null, tab = 'home', sel = '', date = today, draft = null, query = '', created = null, confirmDel = null, receipt = null, menuOpen = false, expandedFee = null;
-let collapsed = false; try { collapsed = localStorage.getItem('ml-col') === '1'; } catch (e) {}
+let collapsed = false; try { collapsed = false; } catch (e) {}
 let role = 'student', range = 'month', method = 'Cash';
 
 const opts = v => db.batches.map(b => `<option value="${b.id}" ${b.id === v ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
@@ -640,6 +652,7 @@ const money = () => {
 };
 const notices = () => db.notices.slice(0, 3).map(n => `<div class="row" style="align-items:flex-start"><span><b>${esc(n.t)}</b><br><span class="mu">${esc(n.x)}</span></span><span class="notice-badge">${nice(n.d).slice(0, 6)}</span></div>`).join('') || empty('No notices yet.');
 const notes = l => l ? `<a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(l)}">${ic('dl')}Class Notes</a>` : '';
+const first = n => n.trim().split(/\s+/).find(w => !/^(md|sk|mr|ms|mrs|dr)\.?$/i.test(w)) || n;
 const table = h => h.map(x => `<div class="row"><span><b>${nice(x.date)}</b><br><span class="mu">${esc(x.topic || 'Class')}</span><br>${notes(x.link)}</span><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span></div>`).join('') || empty('No classes recorded yet.');
 const hello = (a, b, c) => `<div class="row" style="margin-bottom:4px"><div><h1>${a} <em>${b}</em></h1><span class="mu">${c}</span></div><span class="date-pill">${ic('att')}${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span></div>`;
 
@@ -717,11 +730,12 @@ const views = {
     const s = stu(user), h = history(s), dm = dues(s), c = k => h.filter(x => x.st === k).length;
     const from = new Date(Date.parse(today) - 6 * 864e5).toISOString().slice(0, 10), week = h.filter(x => x.date >= from);
     const due = dm.length ? `<div class="card stack" style="border-color:rgba(255,84,104,0.45)"><div class="row"><b>Fees Due (${dm.length} month${dm.length > 1 ? 's' : ''})</b><b class="no">${rs(dm.length * s.fee)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${dm.map(m => `<span class="due-chip">${mName(m)} • ${rs(s.fee)}</span>`).join('')}</div></div>` : '';
-    return `<div><h1>Welcome Back, <em>${esc(s.name)}!</em></h1><span class="mu">${esc(batch(s.batch).name)} • ${s.id}</span></div>
-    ${due}
-    <div class="card who">${donut(h.length ? pct(h) : 0, h.length ? pct(h) + '%' : '–', '')}<span><b>Attendance</b><br><span class="mu">Present ${c('P')} • Late ${c('L')} • Absent ${c('A')}</span></span></div>
-    <h2>Last 7 Days</h2><div class="card list">${table(week) || ''}</div>
-    <button data-a="tab" data-v="satt" style="justify-self:start">View all attendance &amp; notes</button>`;
+    return `<div class="hi"><span class="mu">Welcome Back,</span><h1><em>${esc(first(s.name))}!</em></h1><span class="mu">${esc(batch(s.batch).name)} • ${s.id}</span></div>
+    ${due || `<div class="card row"><span><b>Fees</b><br><span class="mu">No pending dues</span></span><span class="tag ok">All clear</span></div>`}
+    <div class="card who">${donut(h.length ? pct(h) : 0, h.length ? pct(h) + '%' : '–', '')}<span><b>Attendance</b><br><span class="mu">${h.length} class${h.length === 1 ? '' : 'es'} recorded</span></span></div>
+    <div class="tiles">${['P', 'L', 'A'].map(k => `<div class="card ${stName[k][1]}">${ic(k)}<b>${c(k)}</b><span class="mu">${stName[k][0]}</span></div>`).join('')}</div>
+    <h2>Last 7 Days</h2><div class="card list">${table(week)}</div>
+    <button data-a="tab" data-v="satt">View all attendance &amp; notes</button>`;
   },
 
   satt() {
@@ -769,7 +783,7 @@ function render() {
     ${views[tab]()}
   </main>
   <nav>
-    <button class="col-btn" data-a="collapse" aria-label="Toggle sidebar">${collapsed ? '›' : '‹'}</button>
+    
     <div class="d brand">${brand}</div>
     ${T.map(([k, l, i, long, more]) => `<button data-a="tab" data-v="${k}" title="${long || l}" class="${tab === k ? 'sel' : ''} ${more ? 'more' : ''}">${ic(i)}<span class="mob">${l}</span><span class="desk">${long || l}</span></button>`).join('')}
   </nav>`;
