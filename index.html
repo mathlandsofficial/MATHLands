@@ -506,6 +506,31 @@ async function restore(data) {
   db = next; await save(); render();
   toast(failed.length ? 'Restored. Check login for: ' + failed.join(', ') : 'Backup restored');
 }
+async function importStudents(data) {
+  if (data.type !== 'mathlands-import') return toast('This is not a student import file');
+  if (busy || !confirm(`Add ${data.students.length} students to ${data.batch.name}?`)) return;
+  busy = true; let added = 0;
+  try {
+    let b = db.batches.find(x => x.name === data.batch.name);
+    if (!b) { b = { id: 'b' + Date.now(), ...data.batch }; db.batches.push(b); await save(); }
+    for (const r of data.students) {
+      if (db.students.some(s => s.batch === b.id && s.name === r.name)) continue;
+      toast(`Adding ${r.name}…`);
+      let n = db.seq, uid, sid; const pass = password();
+      while (!uid) {
+        sid = 'ML-' + String(++n).padStart(4, '0');
+        try { uid = (await signUp(maker, mail(sid), pass)).user.uid; } catch (er) { if (er.code !== 'auth/email-already-in-use') throw er; }
+      }
+      await signOut(maker);
+      db.seq = n;
+      db.students.push({ uid, id: sid, name: r.name, phone: '', batch: b.id, fee: r.fee, d: data.batch.start + '-01', pass });
+      for (const m in r.paid) db.paid[sid + '_' + m] = r.paid[m];
+      added++; await save();
+    }
+    log(`Imported ${added} students`); await save(); toast(`${added} students added`);
+  } catch (e) { toast(`Stopped after ${added}: ${e.code || e.message}. Choose the file again to continue.`); }
+  busy = false; render();
+}
 function stop() { subs.forEach(f => f()); subs = []; cache = {}; db = blank(); ready = false; backups = []; }
 function refresh() {
   fromDocs();
@@ -748,7 +773,7 @@ const views = {
 
   settings() {
     return `<h1>Settings</h1><form class="card kpis" data-f="batch"><label>Batch Name<input name="name" placeholder="e.g. Class 10" required></label><label>Start Month<input type="month" name="start" required></label><label>End Month<input type="month" name="end" required></label><button class="pri" style="align-self:end">Add Batch</button></form>${db.batches.map(b => `<form class="card kpis" data-f="editBatch" data-id="${b.id}"><label>Batch Name<input name="name" value="${esc(b.name)}" required></label><label>Start Month<input type="month" name="start" value="${b.start}" required></label><label>End Month<input type="month" name="end" value="${b.end}" required></label><button style="align-self:end">Save changes</button></form>`).join('')}<div class="row" style="justify-content:flex-start"><button class="no" data-a="clear">${confirmDel === 'all' ? 'Tap again to erase everything' : 'Clear all data'}</button><button data-a="out">Log out</button></div>
-    <h2>Backup</h2><div class="card stack"><div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="pri" data-a="dl">Download backup</button><button data-a="bk">Back up to cloud now</button>${localStorage.getItem('mathlands-v5') ? '<button data-a="old">Import old data from this device</button>' : ''}</div><label>Restore from a backup file<input type="file" accept=".json" data-c="restore"></label></div>
+    <h2>Backup</h2><div class="card stack"><div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><button class="pri" data-a="dl">Download backup</button><button data-a="bk">Back up to cloud now</button>${localStorage.getItem('mathlands-v5') ? '<button data-a="old">Import old data from this device</button>' : ''}</div><label>Import students (adds to existing data)<input type="file" accept=".json" data-c="import"></label><label>Restore from a backup file<input type="file" accept=".json" data-c="restore"></label></div>
     <div class="card list">${backups.map(id => `<div class="row"><b>${id}</b><span class="row" style="gap:6px"><button data-a="cdl" data-id="${id}">Download</button><button data-a="cres" data-id="${id}">Restore</button></span></div>`).join('') || empty('No cloud backups yet.')}</div>`;
   },
 
@@ -869,6 +894,7 @@ addEventListener('click', e => {
 addEventListener('change', e => {
   const c = e.target.dataset.c, v = e.target.value; if (!c) return;
   if (c === 'topic' || c === 'link') { draft[c] = v; draft.dirty = true; return; }
+  if (c === 'import') return e.target.files[0]?.text().then(t => importStudents(JSON.parse(t))).catch(x => toast('Import failed: ' + x.message));
   if (c === 'restore') return e.target.files[0]?.text().then(t => restore(JSON.parse(t))).catch(x => toast('Restore failed: ' + (x.code || x.message)));
   if (c === 'method') { method = v; return; }
   if (c === 'find') { query = v; tab = 'students'; }
