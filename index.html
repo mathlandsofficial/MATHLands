@@ -354,6 +354,13 @@ main, main > *, .cols > * { min-width: 0; }
   .cols:not(.stu) { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 #install[hidden] { display: none; }
+@media (max-width: 999px) {
+  nav .col-btn, .open nav .col-btn { display: none !important; }
+  main { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .top { padding: 0; }
+  .top.stu-top { display: none; }
+  .top .back { align-self: flex-start; border: 1px solid var(--line); border-radius: 12px; min-width: 44px; justify-content: center; align-items: center; }
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#030E21">
@@ -632,8 +639,7 @@ const money = () => {
   return { got, due, n, month, rate: got + due ? Math.round(got / (got + due) * 100) : 0 };
 };
 const notices = () => db.notices.slice(0, 3).map(n => `<div class="row" style="align-items:flex-start"><span><b>${esc(n.t)}</b><br><span class="mu">${esc(n.x)}</span></span><span class="notice-badge">${nice(n.d).slice(0, 6)}</span></div>`).join('') || empty('No notices yet.');
-const notes = l => { if (!l) return ''; const id = l.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/), file = id && l.includes('drive.google.com') && !l.includes('/folders/');
-  return `<a class="btn" target="_blank" rel="noopener" href="${esc(l)}">View notes</a>${file ? `<a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${id[1] || id[2]}">Download</a>` : ''}`; };
+const notes = l => l ? `<a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(l)}">${ic('dl')}Class Notes</a>` : '';
 const table = h => h.map(x => `<div class="row"><span><b>${nice(x.date)}</b><br><span class="mu">${esc(x.topic || 'Class')}</span><br>${notes(x.link)}</span><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span></div>`).join('') || empty('No classes recorded yet.');
 const hello = (a, b, c) => `<div class="row" style="margin-bottom:4px"><div><h1>${a} <em>${b}</em></h1><span class="mu">${c}</span></div><span class="date-pill">${ic('att')}${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span></div>`;
 
@@ -708,28 +714,19 @@ const views = {
   },
 
   sdash() {
-    const s = stu(user), h = history(s), dueMonths = dues(s), due = dueMonths.length * s.fee, all = months(s), paid = all.filter(m => db.paid[s.id + '_' + m]), last = paid.map(m => db.paid[s.id + '_' + m]).sort().pop(), c = k => h.filter(x => x.st === k).length;
-    const k = (i, l, v, sub, cl, extra = '') => `<div class="card kpi"><span class="ico-wrap">${ic(i)}</span><span><span class="mu">${l}</span><b>${v}</b><small class="${cl}">${sub}</small></span>${extra}</div>`;
-    const P = h.slice(0, 10).reverse(), pts = P.map((_, i) => `${i / Math.max(P.length - 1, 1) * 100},${46 - pct(P.slice(0, i + 1)) * .4}`).join(' '), pc = h.length ? pct(h) + '%' : '–';
-    const dueChips = dueMonths.length ? `<div class="card stack" style="border-color:rgba(255,84,104,0.35)"><div class="row"><b>Pending Due Months (${dueMonths.length})</b><b class="no">Total: ${rs(due)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${dueMonths.map(m => `<span class="due-chip">${mName(m)} • ${rs(s.fee)}</span>`).join('')}</div></div>` : '';
-    return `<div class="row desk" style="margin-bottom:4px"><div class="who" style="gap:24px">${grad('big-av')}<div><h1>Hello, <em>${esc(s.name)}!</em></h1></div></div><div class="card who" style="padding:12px 20px">${ic('cap')}<span><b>${esc(batch(s.batch).name)} • ${s.id}</b><br><span class="mu">MATHLands Student</span></span></div></div>
-    <div class="mob stack"><div class="card who">${donut(h.length ? pct(h) : 0, pc, '')}<span><b>Attendance</b><br><span class="mu">All classes so far</span></span></div>
-    ${dueChips}
-    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">${['P', 'A', 'L'].map(x => `<div class="card ${stName[x][1]}" style="text-align:center;padding:12px">${ic(x)}<br><span class="mu">${stName[x][0]}</span><br><b style="font-size:20px">${c(x)}</b></div>`).join('')}</div><h2>Quick Access</h2><div class="kpis"><button class="card" data-a="tab" data-v="satt">${ic('att')}Attendance</button><button class="card" data-a="tab" data-v="sfees">${ic('fees')}Fees</button></div></div>
-    <div class="desk stack"><div class="kpis" style="--n:3">
-      ${k('att', 'Attendance', pc, h.length ? c('P') + c('L') + ' of ' + h.length + ' classes' : '', 'ok', `<svg class="spark" viewBox="0 0 100 50" preserveAspectRatio="none"><polyline fill="none" stroke="#00CFFF" stroke-width="2.5" stroke-linecap="round" points="${pts}"/></svg>`)}
-      ${k('fees', 'Due Amount', rs(due), due ? dueMonths.length + ' month(s) pending' : 'All clear!', due ? 'no' : 'ok', due ? '' : `<span class="check-circle">${ic('P')}</span>`)}
-      ${k('card', 'Last Payment', last ? rs(s.fee) : '–', last ? nice(last) : 'No payment yet', 'mu', `<span class="arrow-circle">${ic('arrow')}</span>`)}
-    </div>
-    ${dueChips}
-    <div class="cols stu">${card('Attendance History', `<div class="tbl mu"><span>Date</span><span>Status</span><span>Topics</span></div>${h.slice(0, 4).map(x => `<div class="tbl"><span>${nice(x.date)}</span><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span><span>${esc(x.topic || 'Class')}<br>${notes(x.link)}</span></div>`).join('') || empty('No records yet.')}`, 'satt', 'att')}
-    ${card('Fees Summary', `<div class="row" style="justify-content:space-around;margin-top:8px">${donut(all.length ? Math.round(paid.length / all.length * 100) : 0, rs(paid.length * s.fee), 'Paid')}<div class="stack" style="gap:12px"><span><em style="margin-right:6px">●</em> Paid <b style="margin-left:8px">${rs(paid.length * s.fee)}</b></span><span class="mu"><span style="margin-right:6px">●</span> Due <b style="color:#fff;margin-left:8px">${rs(due)}</b></span></div></div>`, 'sfees', 'fees')}
-    </div></div>`;
+    const s = stu(user), h = history(s), dm = dues(s), c = k => h.filter(x => x.st === k).length;
+    const from = new Date(Date.parse(today) - 6 * 864e5).toISOString().slice(0, 10), week = h.filter(x => x.date >= from);
+    const due = dm.length ? `<div class="card stack" style="border-color:rgba(255,84,104,0.45)"><div class="row"><b>Fees Due (${dm.length} month${dm.length > 1 ? 's' : ''})</b><b class="no">${rs(dm.length * s.fee)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${dm.map(m => `<span class="due-chip">${mName(m)} • ${rs(s.fee)}</span>`).join('')}</div></div>` : '';
+    return `<div><h1>Welcome Back, <em>${esc(s.name)}!</em></h1><span class="mu">${esc(batch(s.batch).name)} • ${s.id}</span></div>
+    ${due}
+    <div class="card who">${donut(h.length ? pct(h) : 0, h.length ? pct(h) + '%' : '–', '')}<span><b>Attendance</b><br><span class="mu">Present ${c('P')} • Late ${c('L')} • Absent ${c('A')}</span></span></div>
+    <h2>Last 7 Days</h2><div class="card list">${table(week) || ''}</div>
+    <button data-a="tab" data-v="satt" style="justify-self:start">View all attendance &amp; notes</button>`;
   },
 
   satt() {
     const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1), prev = `${lm.getFullYear()}-${pad(lm.getMonth() + 1)}`, h = history(stu(user)).filter(x => range === 'all' || x.date.startsWith(range === 'month' ? thisMonth : prev));
-    return `<h1>Attendance</h1><div class="seg">${[['month', 'This Month'], ['last', 'Last Month'], ['all', 'All']].map(([k, l]) => `<button class="${range === k ? 'pri' : ''}" data-a="range" data-v="${k}">${l}</button>`).join('')}</div><div class="card list">${table(h)}</div>${h.length && pct(h) >= 85 ? '<div class="card" style="border-color:rgba(0,207,255,0.35)">🏆 <b>Keep it up!</b><br><span class="mu">Your attendance is excellent.</span></div>' : ''}`;
+    return `<h1>Attendance</h1><div class="seg">${[['month', 'This Month'], ['last', 'Last Month'], ['all', 'All']].map(([k, l]) => `<button class="${range === k ? 'pri' : ''}" data-a="range" data-v="${k}">${l}</button>`).join('')}</div><div class="card list">${table(h)}</div>`;
   },
 
   sfees() {
@@ -764,12 +761,11 @@ function render() {
   const name = adm ? 'Admin' : stu(user).name, root = tab === 'home' || tab === 'sdash';
   app.innerHTML = `<div class="backdrop" data-a="closeMenu"></div>
   <main class="stack">
-    <div class="top">
+    <div class="top ${adm ? '' : 'stu-top'}">
       <button class="icon ${root ? 'menu' : 'back'}" data-a="${root ? 'menu' : 'tab'}" data-v="${adm ? 'home' : 'sdash'}" aria-label="${root ? 'Menu' : 'Back'}">${root ? '☰' : '←'}</button>
       ${adm ? `<div class="search">${ic('search')}<input data-c="find" placeholder="Search students..." aria-label="Search students"></div>` : ''}
       <button class="icon desk" data-a="tab" data-v="${adm ? 'settings' : 'sprof'}" style="gap:10px"><span class="av" style="width:36px;height:36px">${esc(name[0])}</span><span>${esc(name)} ⌄</span></button>
     </div>
-    ${!adm && tab === 'sdash' ? `<div class="card who mob">${grad('')}<span><b>${esc(name)}</b><br><span class="mu">${esc(batch(stu(user).batch).name)} • ${user}</span></span></div>` : ''}
     ${views[tab]()}
   </main>
   <nav>
