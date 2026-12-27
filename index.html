@@ -373,6 +373,31 @@ main, main > *, .cols > * { min-width: 0; }
   .hi h1 { font-size: 32px; }
   .donut { width: 96px; height: 96px; }
 }
+.tbrand, .tav { display: none; }
+.hero { padding: 22px; border-color: rgba(0,207,255,.4); background: linear-gradient(135deg, #0D3566, #07182F 70%); box-shadow: 0 16px 40px rgba(0,140,255,.18); }
+.eyebrow { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--cy); }
+.big { display: block; font-size: 52px; line-height: 1.15; letter-spacing: -.03em; }
+.hero .donut { margin: 0; }
+.split { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
+.split span + span { border-left: 1px solid rgba(255,255,255,.1); padding-left: 18px; }
+.split b { display: block; font-size: 26px; }
+.split i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.dot-ok { background: var(--ok); } .dot-no { background: var(--no); }
+.chip { display: inline-block; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); font-size: 12px; color: var(--mu); }
+.day { display: grid; grid-template-columns: 58px minmax(0,1fr); gap: 14px; align-items: start; }
+.day .date { display: grid; justify-items: center; padding: 8px 0; border-radius: 12px; background: rgba(0,207,255,.1); color: var(--cy); font-size: 12px; }
+.day .date b { font-size: 22px; color: #fff; }
+.day .tag { display: inline-block; margin-top: 6px; }
+nav .out { color: var(--no); }
+@media (max-width: 999px) {
+  main { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .top.stu-top { display: flex; }
+  .top .menu { font-size: 24px; min-width: 40px; }
+  .tbrand { display: inline !important; font-size: 21px; }
+  .tav { display: grid !important; place-items: center; margin-left: auto; width: 38px; height: 38px; min-height: 38px; padding: 0; border: 0; }
+  .hi h1 { font-size: 26px; }
+  .open nav .out { margin-top: auto; }
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#030E21">
@@ -425,7 +450,7 @@ function fromDocs() {
     db.students.push(s);
     for (const m in paid) db.paid[s.id + '_' + m] = paid[m];
     for (const m in method) db.method[s.id + '_' + m] = method[m];
-    for (const k in att) { db.att[k] ||= { topic: att[k].topic, link: att[k].link || '', marks: {} }; db.att[k].marks[s.id] = att[k].st; }
+    for (const k in att) { db.att[k] ||= { topic: att[k].topic, link: att[k].link || '', marks: {} }; db.att[k].marks[s.id] = att[k].st === 'L' ? 'P' : att[k].st; }
   }
   db.students.sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -477,6 +502,7 @@ async function restore(data) {
   for (const s of data.students) { try { s.uid = await account(s.id, s.pass); } catch (e) { failed.push(s.id); } }
   const next = { ...blank(), ...data, seq: Math.max(data.seq || 0, db.seq) };
   next.students = next.students.filter(s => s.uid);
+  Object.values(next.att).forEach(v => Object.keys(v.marks).forEach(i => { if (v.marks[i] === 'L') v.marks[i] = 'P'; }));
   db = next; await save(); render();
   toast(failed.length ? 'Restored. Check login for: ' + failed.join(', ') : 'Backup restored');
 }
@@ -591,7 +617,7 @@ let role = 'student', range = 'month', method = 'Cash';
 
 const opts = v => db.batches.map(b => `<option value="${b.id}" ${b.id === v ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
 const empty = t => `<p class="mu" style="margin:10px 0">${t}</p>`;
-const stName = { P: ['Present', 'ok'], L: ['Late', 'wa'], A: ['Absent', 'no'] };
+const stName = { P: ['Present', 'ok'], A: ['Absent', 'no'] };
 
 const I = {
   home: '<path d="m3 11 9-8 9 8M5 10v10h14V10"/>',
@@ -682,7 +708,7 @@ const views = {
     const list = db.students.filter(s => s.batch === sel), key = date + '_' + sel;
     if (!draft || draft.key !== key) { const v = db.att[key]; draft = { key, topic: v ? v.topic : '', link: v?.link || '', marks: { ...(v && v.marks) } }; }
     return `<h1>Mark Attendance</h1><div class="card kpis" style="--n:3"><label>Date<input type="date" data-c="date" value="${date}" max="${today}"></label><label>Select Class<select data-c="sel">${opts(sel)}</select></label><label>Today’s Lesson<input data-c="topic" value="${esc(draft.topic)}" placeholder="e.g. Quadratic Equations"></label><label style="grid-column:1/-1">Notes PDF (Google Drive link)<input type="url" data-c="link" value="${esc(draft.link)}" placeholder="https://drive.google.com/file/d/…"></label></div><button data-a="all" style="justify-self:start">✓ Mark All Present</button>
-    <div class="card list">${list.map(s => `<div class="row"><span class="who"><span class="av">${ini(s.name)}</span><span><b>${esc(s.name)}</b><br><span class="mu">${s.id}</span></span></span><span class="att">${['P', 'L', 'A'].map(k => `<button class="${stName[k][1]} ${draft.marks[s.id] === k ? 'on' : ''}" aria-pressed="${draft.marks[s.id] === k}" data-a="mark" data-id="${s.id}" data-v="${k}">${ic(k)}${stName[k][0]}</button>`).join('')}${draft.marks[s.id] === 'A' ? `<a class="btn wa-btn" target="_blank" rel="noopener" href="${waAbsent(s)}" style="min-height:52px">${ic('wa')}WhatsApp</a>` : ''}</span></div>`).join('') || empty('No students in this class.')}</div><button class="pri" data-a="saveAtt" style="justify-self:start;min-width:200px">Save Attendance ✓</button>
+    <div class="card list">${list.map(s => `<div class="row"><span class="who"><span class="av">${ini(s.name)}</span><span><b>${esc(s.name)}</b><br><span class="mu">${s.id}</span></span></span><span class="att">${['P', 'A'].map(k => `<button class="${stName[k][1]} ${draft.marks[s.id] === k ? 'on' : ''}" aria-pressed="${draft.marks[s.id] === k}" data-a="mark" data-id="${s.id}" data-v="${k}">${ic(k)}${stName[k][0]}</button>`).join('')}${draft.marks[s.id] === 'A' ? `<a class="btn wa-btn" target="_blank" rel="noopener" href="${waAbsent(s)}" style="min-height:52px">${ic('wa')}WhatsApp</a>` : ''}</span></div>`).join('') || empty('No students in this class.')}</div><button class="pri" data-a="saveAtt" style="justify-self:start;min-width:200px">Save Attendance ✓</button>
     <h2>Class Diary</h2><div class="card list">${Object.entries(db.att).filter(([k]) => k.endsWith('_' + sel)).sort().reverse().map(([k, v]) => `<div class="row"><span><b>${nice(k.split('_')[0])}</b><br><span class="mu">${esc(v.topic || 'Class')}</span></span><span class="row" style="gap:6px">${notes(v.link)}<button data-a="editDay" data-v="${k.split('_')[0]}">Edit</button></span></div>`).join('') || empty('No classes recorded yet.')}</div>`;
   },
 
@@ -730,12 +756,13 @@ const views = {
     const s = stu(user), h = history(s), dm = dues(s), c = k => h.filter(x => x.st === k).length;
     const from = new Date(Date.parse(today) - 6 * 864e5).toISOString().slice(0, 10), week = h.filter(x => x.date >= from);
     const due = dm.length ? `<div class="card stack" style="border-color:rgba(255,84,104,0.45)"><div class="row"><b>Fees Due (${dm.length} month${dm.length > 1 ? 's' : ''})</b><b class="no">${rs(dm.length * s.fee)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px">${dm.map(m => `<span class="due-chip">${mName(m)} • ${rs(s.fee)}</span>`).join('')}</div></div>` : '';
-    return `<div class="hi"><span class="mu">Welcome Back,</span><h1><em>${esc(first(s.name))}!</em></h1><span class="mu">${esc(batch(s.batch).name)} • ${s.id}</span></div>
-    ${due || `<div class="card row"><span><b>Fees</b><br><span class="mu">No pending dues</span></span><span class="tag ok">All clear</span></div>`}
-    <div class="card who">${donut(h.length ? pct(h) : 0, h.length ? pct(h) + '%' : '–', '')}<span><b>Attendance</b><br><span class="mu">${h.length} class${h.length === 1 ? '' : 'es'} recorded</span></span></div>
-    <div class="tiles">${['P', 'L', 'A'].map(k => `<div class="card ${stName[k][1]}">${ic(k)}<b>${c(k)}</b><span class="mu">${stName[k][0]}</span></div>`).join('')}</div>
-    <h2>Last 7 Days</h2><div class="card list">${table(week)}</div>
-    <button data-a="tab" data-v="satt">View all attendance &amp; notes</button>`;
+    const rate = h.length ? pct(h) : 0;
+    return `<div class="hi"><h1>Welcome Back, <em>${esc(first(s.name))}!</em></h1><span class="chip">${esc(batch(s.batch).name)} • ${s.id}</span></div>
+    <div class="card hero"><div class="row"><span><span class="eyebrow">Attendance</span><b class="big">${h.length ? rate + '%' : '–'}</b><span class="mu">${h.length} class${h.length === 1 ? '' : 'es'} recorded</span></span>${donut(rate, ic('att'), '')}</div>
+      <div class="split">${['P', 'A'].map(k => `<span><i class="dot-${stName[k][1]}"></i>${stName[k][0]}<b>${c(k)}</b></span>`).join('')}</div></div>
+    ${due || `<div class="card row feeok" data-a="tab" data-v="sfees"><span class="who"><span class="ico-wrap">${ic('fees')}</span><span><b>Fees</b><br><span class="mu">No pending dues</span></span></span><span class="tag ok">All clear</span></div>`}
+    <div class="row"><h2>This Week</h2><button class="link" data-a="tab" data-v="satt">View all →</button></div>
+    ${week.map(x => `<div class="card day"><span class="date"><b>${Number(x.date.slice(8))}</b>${nice(x.date).split(' ')[1]}</span><span><b>${esc(x.topic || 'Class')}</b><br><span class="tag ${stName[x.st][1]}">${stName[x.st][0]}</span><br>${notes(x.link)}</span></div>`).join('') || `<div class="card">${empty('No classes this week.')}</div>`}`;
   },
 
   satt() {
@@ -776,7 +803,9 @@ function render() {
   app.innerHTML = `<div class="backdrop" data-a="closeMenu"></div>
   <main class="stack">
     <div class="top ${adm ? '' : 'stu-top'}">
-      <button class="icon ${root ? 'menu' : 'back'}" data-a="${root ? 'menu' : 'tab'}" data-v="${adm ? 'home' : 'sdash'}" aria-label="${root ? 'Menu' : 'Back'}">${root ? '☰' : '←'}</button>
+      <button class="icon menu" data-a="menu" aria-label="Menu">☰</button>
+      <span class="logo mob tbrand">MATH<i>Lands</i></span>
+      <button class="av mob tav" data-a="tab" data-v="${adm ? 'settings' : 'sprof'}" aria-label="Account">${esc(name[0])}</button>
       ${adm ? `<div class="search">${ic('search')}<input data-c="find" placeholder="Search students..." aria-label="Search students"></div>` : ''}
       <button class="icon desk" data-a="tab" data-v="${adm ? 'settings' : 'sprof'}" style="gap:10px"><span class="av" style="width:36px;height:36px">${esc(name[0])}</span><span>${esc(name)} ⌄</span></button>
     </div>
@@ -786,6 +815,7 @@ function render() {
     
     <div class="d brand">${brand}</div>
     ${T.map(([k, l, i, long, more]) => `<button data-a="tab" data-v="${k}" title="${long || l}" class="${tab === k ? 'sel' : ''} ${more ? 'more' : ''}">${ic(i)}<span class="mob">${l}</span><span class="desk">${long || l}</span></button>`).join('')}
+    <button class="d out" data-a="out">Log out</button>
   </nav>`;
 }
 
